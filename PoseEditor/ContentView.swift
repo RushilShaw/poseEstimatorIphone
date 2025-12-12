@@ -1,24 +1,34 @@
-//
-//  ContentView.swift
-//  PoseEditor
-//
-//  Created by Rushil Shah on 12/12/25.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var camera = CameraModel()
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        ZStack {
+            CameraPreviewView(camera: camera) // camera preview (UIViewControllerRepresentable)
+                .ignoresSafeArea()
+            
+            PoseOverlayView(joints: camera.jointPoints, connections: CameraModel.limbConnections)
+                .ignoresSafeArea()
+            
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    Text(camera.isRunning ? "Tracking" : "Stopped")
+                        .padding(8)
+                        .background(Color.black.opacity(0.5))
+                        .foregroundColor(.white)
+                        .cornerRadius(8)
+                        .padding()
+                }
+            }
         }
-        .padding()
+        .onAppear {
+            camera.start()
+        }
+        .onDisappear {
+            camera.stop()
+        }
     }
-}
-
-#Preview {
-    ContentView()
 }
